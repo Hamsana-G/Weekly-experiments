@@ -1,0 +1,132 @@
+
+#include <stdio.h>
+#include <stdlib.h>
+
+char board[3][3];
+
+void initBoard(void)
+{
+    int i, j;
+    char pos = '1';
+
+    for (i = 0; i < 3; i++)
+    {
+        for (j = 0; j < 3; j++)
+        {
+            board[i][j] = pos++;
+        }
+    }
+}
+
+void display(void)
+{
+    int i;
+
+    printf("\n");
+
+    for (i = 0; i < 3; i++)
+    {
+        printf(" %c | %c | %c \n",
+               board[i][0], board[i][1], board[i][2]);
+
+        if (i < 2)
+            printf("---|---|---\n");
+    }
+
+    printf("\n");
+}
+
+/* Returns 1 for valid move, 0 for invalid move */
+int makeMove(int pos, char mark)
+{
+    int r, c;
+
+    if (pos < 1 || pos > 9)
+        return 0;
+
+    r = (pos - 1) / 3;
+    c = (pos - 1) % 3;
+
+    if (board[r][c] == 'X' || board[r][c] == 'O')
+        return 0;
+
+    board[r][c] = mark;
+
+    return 1;
+}
+
+int checkWin(char mark)
+{
+    int i;
+
+    for (i = 0; i < 3; i++)
+    {
+        if (board[i][0] == mark &&
+            board[i][1] == mark &&
+            board[i][2] == mark)
+            return 1;
+
+        if (board[0][i] == mark &&
+            board[1][i] == mark &&
+            board[2][i] == mark)
+            return 1;
+    }
+
+    if (board[0][0] == mark &&
+        board[1][1] == mark &&
+        board[2][2] == mark)
+        return 1;
+
+    if (board[0][2] == mark &&
+        board[1][1] == mark &&
+        board[2][0] == mark)
+        return 1;
+
+    return 0;
+}
+
+int main(void)
+{
+    int pos, turn;
+    char mark;
+
+    initBoard();
+
+    printf("TIC-TAC-TOE GAME\n");
+    printf("Player 1: X\n");
+    printf("Player 2: O\n");
+
+    for (turn = 0; turn < 9; turn++)
+    {
+        display();
+
+        mark = (turn % 2 == 0) ? 'X' : 'O';
+
+        printf("Player %c, enter position (1-9): ", mark);
+
+        if (scanf("%d", &pos) != 1)
+        {
+            printf("Invalid input!\n");
+            return 0;
+        }
+
+        if (!makeMove(pos, mark))
+        {
+            printf("Invalid move! Try again.\n");
+            turn--;
+            continue;
+        }
+
+        if (checkWin(mark))
+        {
+            display();
+            printf("Player %c wins!\n", mark);
+            return 0;
+        }
+    }
+
+    display();
+    printf("Game is a draw!\n");
+
+    return 0;
+}
